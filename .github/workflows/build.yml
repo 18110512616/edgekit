@@ -117,14 +117,14 @@ jobs:
             | `mdns-linux-arm64` | aarch64（G7615V2 等） |
             | `mdns-linux-mipsle` | mipsel |
 
-            放到 `/usr/bin/mdns`（chmod 755）即可，配置默认 `/etc/mdns/mdns.json`，后台默认端口 16602。
+            放到 `/usr/bin/mdns`（chmod 755）即可，配置默认 `/etc/mdns/mdns.json`，后台默认端口 8888，反向代理默认监听 9999。
 
             ## LuCI 插件
             - `luci-app-mdns-*.apk`：OpenWrt 25.12+（apk 包管理）
             - `luci-app-mdns-*.tar.gz`：任意版本，解包到 `/` 即可
 
             ```
-            apk add --allow-untrusted --no-network ./luci-app-mdns-0.1.16-r0.apk
+            apk add --allow-untrusted --no-network ./luci-app-mdns-0.1.19-r0.apk
             ```
 
             装完在 LuCI「服务 → Mdns」，服务已用 procd 托管（`/etc/init.d/mdns enable`）。
