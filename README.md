@@ -32,6 +32,55 @@
 - 默认后台地址 `http://<设备IP>:16601`，默认账号 `666` / 密码 `666`（首次使用请改）。
 - 证书与账户落盘到配置文件目录下 `acme/<证书任务Key>/`。
 
+## 安装到 OpenWrt（含 LuCI 插件）
+
+发布页（GitHub Releases）提供三份东西：
+
+| 文件 | 说明 |
+| --- | --- |
+| `mdns-linux-arm64` / `amd64` / `mipsle` | 后端单文件二进制 |
+| `luci-app-mdns-<ver>-r0.apk` | LuCI 插件（apk 包管理，OpenWrt 25.12+） |
+| `luci-app-mdns-<ver>.tar.gz` | LuCI 插件（任意 OpenWrt，解包到 `/`） |
+
+**1. 放二进制**
+
+```bash
+scp mdns-linux-arm64 root@192.168.1.1:/usr/bin/mdns
+ssh root@192.168.1.1 'chmod 755 /usr/bin/mdns'
+```
+
+**2. 装插件**
+
+apk 系（25.12+）：
+
+```bash
+scp luci-app-mdns-0.1.16-r0.apk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 'apk add --allow-untrusted --no-network /tmp/luci-app-mdns-0.1.16-r0.apk'
+```
+
+> 自建包没有官方索引，必须带 `--allow-untrusted`；设备无外网时加 `--no-network` 避免 `apk update` 卡住。
+> 包内 `arch` 为 `noarch`（与官方 `luci-app-firewall` 一致），写成 `all` 会被判 `uninstallable`。
+
+tar.gz 系（老版本 opkg / 无 apk）：
+
+```bash
+cd /tmp && tar -xzf luci-app-mdns-0.1.16.tar.gz
+cp -rf luci-app-mdns/root/. / 2>/dev/null
+mkdir -p /www/luci-static/resources/view/mdns
+cp luci-app-mdns/htdocs/luci-static/resources/view/mdns/overview.js /www/luci-static/resources/view/mdns/
+```
+
+**3. 启用服务**
+
+插件自带 `/etc/init.d/mdns`（procd 托管，读 uci `mdns.main.{enabled,port,conf}`）：
+
+```bash
+/etc/init.d/mdns enable
+/etc/init.d/mdns start
+```
+
+装好后在 LuCI「服务 → Mdns」进入，或直接访问 `http://<路由IP>:16602`（默认账号 `666`/`666`）。
+
 ## 编译
 
 后端（前端产物已内嵌）：
@@ -66,6 +115,9 @@ CGO_ENABLED=0 GOOS=linux GOARCH=mipsle go build -ldflags="-s -w" -o mdns-mipsle 
 
 - 反向代理「规则列表」页去掉左下悬浮按钮，改为页头「反向代理规则 + 条数 + 添加规则」。
 - 规则卡内所有彩色方框按钮统一为中性灰胶囊，hover 变淡蓝；描述表格描边调浅、标签淡灰，减少视觉噪音。
+- 新增 `openwrt/luci-app-mdns` LuCI 插件（init 脚本 + uci 配置 + menu.d + acl.d + overview 页）。
+- CI 增加插件打包：`Pack luci-app` 出 `tar.gz`，`Build luci-app (apk)` 用 apk-tools v3 `mkpkg` 出 `arch:noarch` 的 `.apk`；打 `v*` tag 时由 `release` job 自动发布正式版 Release（二进制 + apk + tar.gz + SHA256SUMS）。
+- README 增补 OpenWrt 安装章节。
 
 ### 0.1.15（2026-12-29）
 

@@ -44,14 +44,42 @@ jobs:
           done
           ls -l dist
 
-      - name: Pack luci-app
+      - name: Pack luci-app (tar.gz)
         run: |
-          cd openwrt/luci-app-mdns
+          set -e
+          PKG=openwrt/luci-app-mdns
+          VER=$(sed -n 's/^PKG_VERSION:=//p' "$PKG/Makefile" | tr -d ' \r')
           rm -rf /tmp/luci-pkg && mkdir -p /tmp/luci-pkg/luci-app-mdns
-          cp -a Makefile README.md root htdocs /tmp/luci-pkg/luci-app-mdns/
-          find /tmp/luci-pkg -name '.DS_Store' -delete
-          tar -czf "$GITHUB_WORKSPACE/dist/luci-app-mdns.tar.gz" -C /tmp/luci-pkg luci-app-mdns
-          cd "$GITHUB_WORKSPACE/dist" && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+          cp -a "$PKG/Makefile" "$PKG/README.md" "$PKG/root" "$PKG/htdocs" /tmp/luci-pkg/luci-app-mdns/
+          tar -czf "dist/luci-app-mdns-$VER.tar.gz" -C /tmp/luci-pkg luci-app-mdns
+
+      - name: Build luci-app (apk)
+        run: |
+          set -e
+          PKG=openwrt/luci-app-mdns
+          VER=$(sed -n 's/^PKG_VERSION:=//p' "$PKG/Makefile" | tr -d ' \r')
+          # 用 apk-tools v3 自带 mkpkg 生成 OpenWrt 25.12+ 可用的 apk（架构无关，arch 必须是 noarch）
+          curl -sSL -o /tmp/apk-tools.apk https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/apk-tools-static-3.0.15-r1.apk
+          rm -rf /tmp/apks && mkdir -p /tmp/apks && tar -xzf /tmp/apk-tools.apk -C /tmp/apks
+          chmod +x /tmp/apks/sbin/apk.static
+          rm -rf /tmp/lpkg && mkdir -p /tmp/lpkg/root
+          cp -a "$PKG/root/." /tmp/lpkg/root/
+          mkdir -p /tmp/lpkg/root/www
+          cp -a "$PKG/htdocs/luci-static" /tmp/lpkg/root/www/
+          find /tmp/lpkg/root -type d -exec chmod 755 {} +
+          find /tmp/lpkg/root -type f -exec chmod 644 {} +
+          chmod 755 /tmp/lpkg/root/etc/init.d/mdns
+          sudo chown -R 0:0 /tmp/lpkg/root
+          sudo /tmp/apks/sbin/apk.static mkpkg -F /tmp/lpkg/root -o "$GITHUB_WORKSPACE/dist/luci-app-mdns-$VER-r0.apk" \
+            --info "name:luci-app-mdns" --info "version:$VER-r0" --info "arch:noarch" \
+            --info "description:LuCI support for Mdns (DDNS / reverse proxy / ACME)" \
+            --info "license:MIT" --info "url:https://github.com/${{ github.repository }}" \
+            --info "depends:luci-base"
+          sudo /tmp/apks/sbin/apk.static adbdump "$GITHUB_WORKSPACE/dist/luci-app-mdns-$VER-r0.apk" | head -16
+
+      - name: Checksums
+        run: |
+          cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Upload binaries
         uses: actions/upload-artifact@v4
@@ -66,9 +94,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
@@ -86,21 +111,31 @@ jobs:
             Mdns ${{ github.ref_name }}：轻量 OpenWrt 路由工具（DDNS / 反向代理 / ACME 证书），基于 Lucky 1.4.10（MIT）精简二次开发。
 
             ## 二进制（Go 单文件，内嵌管理后台）
-            - `mdns-linux-amd64`：x86_64
-            - `mdns-linux-arm64`：aarch64（如 G7615V2）
-            - `mdns-linux-mipsle`：mipsel
+            | 文件 | 架构 |
+            | --- | --- |
+            | `mdns-linux-amd64` | x86_64 |
+            | `mdns-linux-arm64` | aarch64（G7615V2 等） |
+            | `mdns-linux-mipsle` | mipsel |
 
-            安装：放进 `/usr/bin/mdns`（chmod 755），配置在 `/etc/mdns/mdns.json`，默认后台端口 16602。
+            放到 `/usr/bin/mdns`（chmod 755）即可，配置默认 `/etc/mdns/mdns.json`，后台默认端口 16602。
 
             ## LuCI 插件
-            `luci-app-mdns.tar.gz` 解包到 `/`（含 `/etc/init.d/mdns`、`/etc/config/mdns`、LuCI 菜单与 ACL），装完在「服务 → Mdns」。
+            - `luci-app-mdns-*.apk`：OpenWrt 25.12+（apk 包管理）
+            - `luci-app-mdns-*.tar.gz`：任意版本，解包到 `/` 即可
+
+            ```
+            apk add --allow-untrusted --no-network ./luci-app-mdns-0.1.16-r0.apk
+            ```
+
+            装完在 LuCI「服务 → Mdns」，服务已用 procd 托管（`/etc/init.d/mdns enable`）。
 
             SHA256 见 `SHA256SUMS.txt`。
           files: |
             dist/mdns-linux-amd64
             dist/mdns-linux-arm64
             dist/mdns-linux-mipsle
-            dist/luci-app-mdns.tar.gz
+            dist/luci-app-mdns-*.apk
+            dist/luci-app-mdns-*.tar.gz
             dist/SHA256SUMS.txt
           draft: false
           prerelease: false
