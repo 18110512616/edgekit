@@ -20,6 +20,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/firewall"
 	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
 	"github.com/18110512616/mdns/thirdlib/gdylib/ginutils"
 	"github.com/18110512616/mdns/thirdlib/gdylib/logsbuffer"
@@ -310,6 +311,9 @@ func alterBaseConfigure(c *gin.Context) {
 	if preBaseConfigure.LogMaxSize != requestObj.LogMaxSize {
 		logBuffer.SetBufferSize(requestObj.LogMaxSize)
 	}
+
+	// 「外网访问」「自动放行端口」开关可能变化，同步防火墙
+	go firewall.Reconcile()
 
 	c.JSON(http.StatusOK, gin.H{"ret": 0})
 }

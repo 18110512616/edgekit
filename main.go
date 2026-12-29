@@ -14,6 +14,7 @@ import (
 	"github.com/18110512616/mdns/acme"
 	"github.com/18110512616/mdns/config"
 	"github.com/18110512616/mdns/ddns"
+	"github.com/18110512616/mdns/firewall"
 	"github.com/18110512616/mdns/reverseproxy"
 )
 
@@ -23,7 +24,7 @@ var (
 )
 
 var (
-	version = "0.1.18"
+	version = "0.1.19"
 	commit  = "none"
 	date    = "2026-12-28T00:00:00Z"
 )
@@ -81,6 +82,9 @@ func main() {
 	}
 
 	reverseproxy.InitReverseProxyServer()
+
+	// 按当前配置把需要公网访问的端口自动放行到防火墙（OpenWrt fw4）
+	firewall.Reconcile()
 
 	acmeManager := acme.NewManager(filepath.Join(config.GetConfigDir(), "acme"))
 	acme.SetDefault(acmeManager)

@@ -47,11 +47,12 @@ func FlushLoginRandomKey() {
 
 // BaseConfigure 管理后台基础配置
 type BaseConfigure struct {
-	AdminWebListenPort  int    `json:"AdminWebListenPort"`
-	AdminAccount        string `json:"AdminAccount"`
-	AdminPassword       string `json:"AdminPassword"`
-	AllowInternetaccess bool   `json:"AllowInternetaccess"`
-	LogMaxSize          int    `json:"LogMaxSize"`
+	AdminWebListenPort   int    `json:"AdminWebListenPort"`
+	AdminAccount         string `json:"AdminAccount"`
+	AdminPassword        string `json:"AdminPassword"`
+	AllowInternetaccess  bool   `json:"AllowInternetaccess"`
+	AutoOpenFirewallPort bool   `json:"AutoOpenFirewallPort"` // 反向代理监听端口自动加入防火墙放行
+	LogMaxSize           int    `json:"LogMaxSize"`
 }
 
 // ProgramConfigure 全局配置
@@ -243,16 +244,29 @@ func readProgramConfigure(filePath string) (conf *ProgramConfigure, err error) {
 	if err = json.Unmarshal([]byte(fileContent), &pc); err != nil {
 		return nil, err
 	}
+
+	// 兼容旧配置：AutoOpenFirewallPort 是后加的字段，老配置文件里没有这个键，
+	// 反序列化后会是 false。这里检测键是否存在，缺失时按新默认值（开启）处理。
+	var probe struct {
+		BaseConfigure map[string]json.RawMessage `json:"BaseConfigure"`
+	}
+	if e := json.Unmarshal([]byte(fileContent), &probe); e == nil {
+		if _, ok := probe.BaseConfigure["AutoOpenFirewallPort"]; !ok {
+			pc.BaseConfigure.AutoOpenFirewallPort = true
+		}
+	}
+
 	return &pc, nil
 }
 
 func loadDefaultConfigure(adminWebListenPort int) *ProgramConfigure {
 	baseConfigure := BaseConfigure{
-		AdminWebListenPort:  adminWebListenPort,
-		AdminAccount:        defaultAdminAccount,
-		AdminPassword:       defaultAdminPassword,
-		AllowInternetaccess: false,
-		LogMaxSize:          defaultLogSize,
+		AdminWebListenPort:   adminWebListenPort,
+		AdminAccount:         defaultAdminAccount,
+		AdminPassword:        defaultAdminPassword,
+		AllowInternetaccess:  false,
+		AutoOpenFirewallPort: true,
+		LogMaxSize:           defaultLogSize,
 	}
 	var pc ProgramConfigure
 	pc.BaseConfigure = baseConfigure

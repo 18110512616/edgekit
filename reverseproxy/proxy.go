@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/firewall"
 )
 
 func InitReverseProxyServer() {
@@ -42,7 +43,12 @@ func EnableRuleByKey(key string, enable bool) error {
 		rule.ServerStop()
 		log.Printf("停用反向代理规则[%s]成功", rule.Addr())
 	}
-	return config.EnableReverseProxyRuleByKey(key, enable)
+	if err := config.EnableReverseProxyRuleByKey(key, enable); err != nil {
+		return err
+	}
+	// 端口集合可能变化，同步防火墙放行（幂等，无变化时不会 reload）
+	firewall.Reconcile()
+	return nil
 }
 
 type RuleInfo struct {

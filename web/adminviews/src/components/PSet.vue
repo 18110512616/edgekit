@@ -20,6 +20,15 @@
                         <el-switch v-model="form.AllowInternetaccess" class="mb-1" inline-prompt
                             style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" width="50px"
                             active-text="允许" inactive-text="禁止" />
+                        <span class="ek-hint">关闭时仅允许内网访问管理面板，同时不会在防火墙放行管理端口</span>
+                    </el-form-item>
+
+                    <el-form-item label="自动放行端口" id="autoOpenPort">
+                        <el-switch v-model="form.AutoOpenFirewallPort" class="mb-1" inline-prompt
+                            style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" width="50px"
+                            active-text="开启" inactive-text="关闭" />
+                        <span class="ek-hint">开启后，已启用的反向代理监听端口会自动写入防火墙 wan 放行（OpenWrt fw4），
+                            规则名以 mdns-auto- 开头；关闭或删除规则时会自动撤销</span>
                     </el-form-item>
 
                     <el-form-item label="管理登录账号" id="adminAccount">
@@ -142,6 +151,7 @@ const rawData = {
     AdminAccount: "",
     AdminPassword: "",
     AllowInternetaccess: false,
+    AutoOpenFirewallPort: true,
     LogMaxSize:1024,
 }
 
@@ -178,6 +188,7 @@ const resetFormData = () => {
     form.value.AdminAccount = preFormData.value.AdminAccount
     form.value.AdminPassword = preFormData.value.AdminPassword
     form.value.AllowInternetaccess = preFormData.value.AllowInternetaccess
+    form.value.AutoOpenFirewallPort = preFormData.value.AutoOpenFirewallPort
 }
 
 const syncToPreFormData = (data: any) => {
@@ -185,6 +196,7 @@ const syncToPreFormData = (data: any) => {
     preFormData.value.AdminAccount = data.value.AdminAccount
     preFormData.value.AdminPassword = data.value.AdminPassword
     preFormData.value.AllowInternetaccess = data.value.AllowInternetaccess
+    preFormData.value.AutoOpenFirewallPort = data.value.AutoOpenFirewallPort
 }
 
 

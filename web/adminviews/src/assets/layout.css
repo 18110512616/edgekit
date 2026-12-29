@@ -730,3 +730,12 @@ body {
     align-items: center;
     gap: 8px;
 }
+
+/* 设置项右侧的灰色说明文字 */
+.ek-hint {
+    margin-left: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--el-text-color-secondary);
+    max-width: 560px;
+}
