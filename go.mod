@@ -1,4 +1,4 @@
-module github.com/18110512616/edgekit
+module github.com/18110512616/mdns
 
 go 1.19
 

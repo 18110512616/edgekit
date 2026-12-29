@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/ddnscore.go"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/service"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/ddnscore.go"
+	"github.com/18110512616/mdns/thirdlib/gdylib/service"
 )
 
 var DDNSService *service.Service

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/httputils"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/thirdlib/gdylib/httputils"
 )
 
 // ExecWebhook 添加或更新IPv4/IPv6记录

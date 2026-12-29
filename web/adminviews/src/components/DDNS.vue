@@ -4,228 +4,109 @@
         borderRadius: 'base',
     }">
 
+        <div class="ek-page-head">
+            <div class="tt">动态域名任务
+                <span class="sub">共 {{ taskList ? taskList.length : 0 }} 个</span>
+            </div>
+            <div class="ops">
+                <el-button type="primary" @click="showAddOrAlterDDNSTaskDialog('add', null)">添加任务</el-button>
+            </div>
+        </div>
 
 
-        <el-scrollbar height="100%">
 
-            <div class="itemradius" :style="{
-                borderRadius: 'base',
-            }" v-for="task, taskIndex in taskList">
+        <el-scrollbar height="100%" v-show="taskList && taskList.length > 0">
 
-                <el-descriptions :column="4" border>
+            <div class="ddns-card" v-for="task, taskIndex in taskList">
 
-                    <el-descriptions-item label="DDNS任务名称">
-                        <el-button type="" size="default" v-show="true">
-                            {{ task.TaskName == '' ? '未命名任务' : task.TaskName }}
-                        </el-button>
-                    </el-descriptions-item>
-
-                    <el-descriptions-item label="DDNS类型">
-                        <el-button color="#409eff" size="default" v-show="true">
-                            {{ task.TaskType }}
-                        </el-button>
-                    </el-descriptions-item>
-
-
-                    <el-descriptions-item label="任务操作" :span="2">
+                <div class="ddns-card-head">
+                    <div class="hd-main">
+                        <span class="task-name">{{ task.TaskName == '' ? '未命名任务' : task.TaskName }}</span>
+                        <span class="chip">{{ task.TaskType }}</span>
+                        <span class="chip">{{ GetDNSServerName(task.DNS) }}</span>
+                        <span class="chip" v-if="task.DNS.HttpClientProxyType != ''">代理</span>
+                    </div>
+                    <div class="hd-ops">
+                        <span class="state" :class="task.Enable ? 'on' : 'off'">
+                            <i></i>{{ task.Enable ? '运行中' : '已停止' }}
+                        </span>
                         <el-tooltip :content="task.Enable == true ? '任务已启用' : '任务已禁用'" placement="top">
-                            <el-switch v-model="task.Enable" inline-prompt active-text="开" inactive-text="关"
-                                :before-change="ruleEnableClick.bind(this, task.Enable, task)" size="large" />
+                            <el-switch v-model="task.Enable"
+                                :before-change="ruleEnableClick.bind(this, task.Enable, task)" />
                         </el-tooltip>
+                        <el-button link type="primary"
+                            @click="showAddOrAlterDDNSTaskDialog('alter', task)">编辑</el-button>
+                        <el-button link type="danger" @click="deleteTask(task)">删除</el-button>
+                    </div>
+                </div>
 
-                        &nbsp;&nbsp;
-                        <el-button type="primary" @click="showAddOrAlterDDNSTaskDialog('alter', task)">编辑</el-button>
-                        <el-button type="danger" @click="deleteTask(task)">删除</el-button>
-
-                    </el-descriptions-item>
-
-                    <el-descriptions-item label="DNS服务商">
-                        <el-button color="#409eff" size="small" v-show="true">
-                            {{ GetDNSServerName(task.DNS) }}
-                        </el-button>
-
-
-                        <el-tooltip :v-if="task.DNS.HttpClientProxyType == '' ? false : true"
-                            :content="task.DNS.HttpClientProxyType == '' ? '未设置代理' : '类型:[' + task.DNS.HttpClientProxyType + '] 代理服务器地址:[' + task.DNS.HttpClientProxyAddr + ']'"
-                            placement="top">
-                            <el-button :type="task.DNS.HttpClientProxyType == '' ? '' : 'success'" size="small">
-                                {{ task.DNS.HttpClientProxyType == '' ? '未设置代理' : '已设置代理' }}
-                            </el-button>
-                        </el-tooltip>
-
-                    </el-descriptions-item>
-
-                    <el-descriptions-item label="获取公网IP方式">
-                        <el-button color="#409eff" size="default" v-show="true">
-                            {{ task.GetType == "url" ? "URL" : "网卡" }}
-                        </el-button>
-                    </el-descriptions-item>
-
-
-                    <el-descriptions-item label="公网IP">
-
-                        <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark" :trigger-keys="[]"
-                            content="">
+                <div class="ddns-meta">
+                    <div class="kv">
+                        <span class="k">公网 IP</span>
+                        <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark">
                             <template #content>
                                 <span v-html="getIPHistroyListHtml(task.TaskState.IPAddrHistory)"></span>
                             </template>
-                            <el-button color="#409eff" size="default" v-show="true"
-                                @click="copyWanIP(task.TaskState.IpAddr)">
-                                {{ task.TaskState.IpAddr == "" ? '尚未获取到公网IP' : task.TaskState.IpAddr }}
-                            </el-button>
+                            <span class="v mono clickable" @click="copyWanIP(task.TaskState.IpAddr)">
+                                {{ task.TaskState.IpAddr == '' ? '尚未获取' : task.TaskState.IpAddr }}
+                            </span>
                         </el-tooltip>
-                    </el-descriptions-item>
-
-
-
-
-
-
-                    <el-descriptions-item label="TTL">
-                        <el-button size="small" type="" v-show="true">
-                            {{ GetTTLText(task.TTL) }}
-                        </el-button>
-                    </el-descriptions-item>
-
-
-                    <div v-if="task.WebhookEnable">
-
-                        <el-descriptions-item label="WebHook" :span="1">
-
-                            <el-button type="success" size="small">
-                                已启用
-                            </el-button>
-
-                            <el-button :type="task.WebhookProxy == '' ? '' : 'success'" size="small">
-                                {{ task.WebhookProxy == '' ? '未设置代理' : '已设置代理' }}
-                            </el-button>
-                        </el-descriptions-item>
-
-                        <el-descriptions-item label="WebHook 触发时间" :span="task.TaskState.WebhookCallTime == '' ? 3 : 1">
-
-                            <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark" :trigger-keys="[]"
-                                content="">
-                                <template #content>
-                                    <span
-                                        v-html="getWebhookCallHistroyListHtml(task.TaskState.WebhookCallHistroy)"></span>
-                                </template>
-                                <el-button color="#409eff" size="default">
-                                    {{ task.TaskState.WebhookCallTime == "" ? '从未触发' :
-                                            task.TaskState.WebhookCallTime
-                                    }}
-                                </el-button>
-                            </el-tooltip>
-                        </el-descriptions-item>
-
-
-                        <el-descriptions-item label="WebHook 触发结果"
-                            v-if="task.TaskState.WebhookCallTime == '' ? false : true"
-                            :span="task.TaskState.WebhookCallErrorMsg == '' ? 2 : 1">
-                            <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark" :trigger-keys="[]"
-                                content="">
-                                <template #content>
-                                    <span
-                                        v-html="getWebhookCallHistroyListHtml(task.TaskState.WebhookCallHistroy)"></span>
-                                </template>
-                                <el-button color="#409eff" size="default">
-                                    {{ task.TaskState.WebhookCallResult == true ? "成功" : '失败' }}
-                                </el-button>
-                            </el-tooltip>
-                        </el-descriptions-item>
-
-
-
-
-
-
-
-
-
-                        <el-descriptions-item label="WebHook 触发错误原因"
-                            v-if="task.TaskState.WebhookCallErrorMsg == '' ? false : true" :span="1">
-                            <el-button color="#409eff" size="default"
-                                @click="showErrorMessage(task.TaskState.WebhookCallErrorMsg)">
-                                点击查看
-                            </el-button>
-                        </el-descriptions-item>
-
-
-
                     </div>
-
-                    <!-- <el-descriptions-item label="WebHook URL" :span="2" v-if="task.WebhookURL == '' ? false : true">
-                        <el-button color="#409eff" size="default">
-                            {{ task.WebhookURL }}
-                        </el-button>
-                    </el-descriptions-item>
-
-
-                    <el-descriptions-item label="WebHook RequestBody" :span="2"
-                        v-if="task.WebhookURL == '' ? false : true">
-                        <el-button color="#409eff" size="default">
-                            {{ task.WebhookRequestBody }}
-                        </el-button>
-                    </el-descriptions-item> -->
-
-
-                    <div v-for="domain in task.TaskState.Domains">
-                        <el-descriptions-item label="域名">
-                            <el-button color="#409eff" size="default"
-                                @click="copyDomain(domain.SubDomain, domain.DomainName)">
-                                {{ domain.SubDomain == '' ? domain.DomainName : domain.SubDomain + "." + domain.DomainName }}
-                            </el-button>
-                        </el-descriptions-item>
-
-                        <el-descriptions-item label="同步结果">
-
-                            <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark" :trigger-keys="[]"
-                                content="">
-                                <template #content>
-                                    <span v-html="GetSyncUpdateHistroyListHtml(domain.UpdateHistroy)"></span>
-
-                                </template>
-
-                                <el-button :type="domain.UpdateStatus == '失败' ? 'danger' : task.Enable ? 'success' : 'info'"
-                                    size="small">
-                                    {{ task.Enable ? domain.UpdateStatus : '停止同步' }}
-                                </el-button>
-                            </el-tooltip>
-                        </el-descriptions-item>
-
-                        <el-descriptions-item label="最后检测时间" :span="domain.Message == '' ? 2 : 1">
-                            <el-tooltip :placement="taskIndex == 0 ? 'bottom' : 'top'" effect="dark" :trigger-keys="[]"
-                                content="">
-                                <template #content>
-                                    <span v-html="GetSyncUpdateHistroyListHtml(domain.UpdateHistroy)"></span>
-
-                                </template>
-                                <el-button color="#409eff" size="default">
-                                    {{ domain.LastUpdateStatusTime }}
-                                </el-button>
-                            </el-tooltip>
-                        </el-descriptions-item>
-
-                        <el-descriptions-item label="错误信息" v-if="domain.Message == '' ? false : true">
-                            <el-button color="#409eff" size="default" @click="showErrorMessage(domain.Message)">
-                                点击查看
-                            </el-button>
-                        </el-descriptions-item>
-
+                    <div class="kv">
+                        <span class="k">获取方式</span>
+                        <span class="v">{{ task.GetType == 'url' ? 'URL' : '网卡' }}</span>
                     </div>
+                    <div class="kv">
+                        <span class="k">TTL</span>
+                        <span class="v">{{ GetTTLText(task.TTL) }}</span>
+                    </div>
+                    <div class="kv" v-if="task.WebhookEnable">
+                        <span class="k">WebHook</span>
+                        <el-tooltip placement="top" effect="dark">
+                            <template #content>
+                                <span v-html="getWebhookCallHistroyListHtml(task.TaskState.WebhookCallHistroy)"></span>
+                            </template>
+                            <span class="v">
+                                {{ task.TaskState.WebhookCallTime == '' ? '从未触发' : task.TaskState.WebhookCallTime }}
+                                <em class="mark" v-if="task.TaskState.WebhookCallTime != ''"
+                                    :class="task.TaskState.WebhookCallResult ? 'ok' : 'bad'">{{ task.TaskState.WebhookCallResult ? '成功' : '失败' }}</em>
+                            </span>
+                        </el-tooltip>
+                        <a class="err" v-if="task.TaskState.WebhookCallErrorMsg != ''"
+                            @click="showErrorMessage(task.TaskState.WebhookCallErrorMsg)">查看错误</a>
+                    </div>
+                </div>
 
+                <div class="ddns-domains">
+                    <div class="ddns-domain" v-for="domain in task.TaskState.Domains">
+                        <span class="dname clickable" @click="copyDomain(domain.SubDomain, domain.DomainName)">
+                            {{ domain.SubDomain == '' ? domain.DomainName : domain.SubDomain + '.' + domain.DomainName }}
+                        </span>
+                        <el-tooltip placement="top" effect="dark">
+                            <template #content>
+                                <span v-html="GetSyncUpdateHistroyListHtml(domain.UpdateHistroy)"></span>
+                            </template>
+                            <span class="res"
+                                :class="domain.UpdateStatus == '失败' ? 'bad' : (task.Enable ? 'ok' : 'off')">
+                                {{ task.Enable ? domain.UpdateStatus : '停止同步' }}
+                            </span>
+                        </el-tooltip>
+                        <span class="dtime">{{ domain.LastUpdateStatusTime }}</span>
+                        <a class="err" v-if="domain.Message != ''"
+                            @click="showErrorMessage(domain.Message)">查看错误</a>
+                    </div>
+                </div>
 
-                </el-descriptions>
             </div>
 
 
         </el-scrollbar>
 
-        <el-affix position="bottom" :offset="30" class="affix-container">
-            <el-button type="primary" @click="showAddOrAlterDDNSTaskDialog('add', null)">添加DDNS任务 <el-icon>
-                    <Plus />
-                </el-icon>
-            </el-button>
-        </el-affix>
+        <div class="ek-empty" v-if="!taskList || taskList.length == 0">
+            <el-empty description="还没有动态域名任务，点右上角「添加任务」新建一条" />
+        </div>
+
+
 
 
 
@@ -450,7 +331,7 @@
                                 </div>
 
                                 <el-form-item label-width="auto">
-                                    <el-button color="#409eff" size="default" @click="autocompleteCallbackForm">
+                                    <el-button type="info" plain size="default" @click="autocompleteCallbackForm">
                                         根据DNS服务商自动填充参数模版
                                     </el-button>
                                 </el-form-item>
@@ -664,7 +545,7 @@
                                         placeholder="留空表示选择当前网卡第一个IP">
                                     </el-input>
 
-                                    <el-button color="#409eff" size="small" @click="IPRegTest">
+                                    <el-button type="info" plain size="small" @click="IPRegTest">
                                         IP选择匹配测试
                                     </el-button>
                                 </el-form-item>
@@ -2488,6 +2369,207 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* ===== 页面布局与工具条（0.1.14） ===== */
+.PageRadius {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.PageRadius :deep(.el-scrollbar) {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* ===== DDNS 任务卡（0.1.13 重排） ===== */
+.ddns-card {
+    background: #fff;
+    transition: box-shadow .15s ease;
+    border: 1px solid var(--win-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    margin: 0 0 10px;
+    overflow: hidden;
+}
+
+.ddns-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    border-bottom: 1px solid #f2f2f2;
+}
+
+.hd-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.task-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--win-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chip {
+    font-size: 12px;
+    line-height: 20px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: #5b5b5b;
+    background: #f6f6f6;
+    border: 1px solid #ededed;
+    white-space: nowrap;
+}
+
+.hd-ops {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--win-text-secondary);
+}
+
+.state i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c7c7c7;
+    display: inline-block;
+}
+
+.state.on {
+    color: #0f7b3f;
+}
+
+.state.on i {
+    background: #0f7b3f;
+}
+
+.ddns-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 48px;
+    padding: 12px 16px;
+}
+
+.kv {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 120px;
+}
+
+.kv .k {
+    font-size: 12px;
+    color: var(--win-text-tertiary);
+}
+
+.kv .v {
+    font-size: 13px;
+    color: var(--win-text);
+}
+
+.mono {
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 13px;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.clickable:hover {
+    color: var(--win-accent);
+}
+
+.mark {
+    font-style: normal;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.mark.ok {
+    color: #0f7b3f;
+}
+
+.mark.bad {
+    color: #c42b1c;
+}
+
+.ddns-domains {
+    padding: 2px 16px 4px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.ddns-domain {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.ddns-domain:last-child {
+    border-bottom: none;
+}
+
+.dname {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--win-text);
+}
+
+.res {
+    font-size: 12px;
+    line-height: 20px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #eef7f1;
+    color: #0f7b3f;
+    white-space: nowrap;
+}
+
+.res.bad {
+    background: #fdf3f2;
+    color: #c42b1c;
+}
+
+.res.off {
+    background: #f5f5f5;
+    color: #8a8a8a;
+}
+
+.dtime {
+    font-size: 12px;
+    color: var(--win-text-tertiary);
+    margin-left: auto;
+}
+
+.err {
+    font-size: 12px;
+    color: #c42b1c;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.err:hover {
+    text-decoration: underline;
+}
+</style>
 .itemradius {
 
     border: 1px solid var(--el-border-color);
@@ -2532,4 +2614,3 @@ onUnmounted(() => {
 
     background: var(--el-color-primary-light-9);
 }
-</style>

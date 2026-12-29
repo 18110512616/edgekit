@@ -4,7 +4,16 @@
         borderRadius: 'base',
     }">
 
-        <el-scrollbar height="100%">
+        <div class="ek-page-head">
+            <div class="tt">反向代理规则
+                <span class="sub">共 {{ ruleList ? ruleList.length : 0 }} 条</span>
+            </div>
+            <div class="ops">
+                <el-button type="primary" @click="showAddOrAlterReverseProxyRuleDialog('add', null)">添加规则</el-button>
+            </div>
+        </div>
+
+        <el-scrollbar height="100%" v-show="ruleList && ruleList.length > 0">
 
             <div class="itemradius" :style="{
                 borderRadius: 'base',
@@ -260,13 +269,10 @@
 
         </el-scrollbar>
 
-        <el-affix position="bottom" :offset="30" class="affix-container">
-            <el-button type="primary" :round=true @click="showAddOrAlterReverseProxyRuleDialog('add', null)">添加反向代理规则
-                <el-icon class="el-icon--right">
-                    <Plus />
-                </el-icon>
-            </el-button>
-        </el-affix>
+        <div class="ek-empty" v-if="!ruleList || ruleList.length == 0">
+            <el-empty description="还没有反向代理规则，点右上角「添加规则」新建一条" />
+        </div>
+
     </div>
 
     <el-dialog v-if="addRuleDialogVisible" v-model="addRuleDialogVisible"
@@ -1765,6 +1771,51 @@ onUnmounted(() => {
     border: 1px solid var(--el-border-color);
     border-radius: 0;
     margin: 20px
+}
+
+/* ===== 规则卡统一中性胶囊（0.1.16） ===== */
+.ReverseProxyPageRadius {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ReverseProxyPageRadius :deep(.el-scrollbar) {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.itemradius :deep(.el-button) {
+    background: #f6f6f6 !important;
+    border: 1px solid #ededed !important;
+    color: #4a4a4a !important;
+    border-radius: 999px !important;
+    height: 22px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+}
+
+.itemradius :deep(.el-button:hover) {
+    background: #eef4ff !important;
+    color: #0b6cff !important;
+    border-color: #d6e4ff !important;
+}
+
+.itemradius :deep(.el-button--danger) {
+    color: #c42b1c !important;
+}
+
+.itemradius :deep(.el-descriptions__label) {
+    color: #8a8a8a !important;
+    background: #fafafa !important;
+    font-weight: 400 !important;
+    font-size: 12px !important;
+}
+
+.itemradius :deep(.el-descriptions__cell) {
+    border-color: #f0f0f0 !important;
+    padding: 8px 12px !important;
 }
 
 .affix-container {

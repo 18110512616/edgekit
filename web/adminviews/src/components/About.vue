@@ -25,7 +25,7 @@ import { apiGetAPPInfo } from '../apis/utils'
 import { MessageShow } from '../utils/ui'
 
 var Info = ref({
-    AppName: "edgekit",
+    AppName: "Mdns",
     Version: "0.0.0",
     OS: "unknow",
     ARCH: "unknow",
@@ -55,15 +55,10 @@ onMounted(() => {
 
 <style scoped>
 .InfoDivRadius {
-    border: 2px solid var(--el-border-color);
-    border-radius: 10px;
-    margin: auto;
-    margin-top: 50px;
-    width: 495px;
+    margin: 0;
+    width: 100%;
+    max-width: 720px;
     height: fit-content;
-    padding: auto;
-    padding-top: 20px;
-    padding-bottom: 30px;
 }
 
 .line {

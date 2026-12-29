@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/ginutils"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/httputils"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/logsbuffer"
+	"github.com/18110512616/mdns/thirdlib/gdylib/ginutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/httputils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/logsbuffer"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 )

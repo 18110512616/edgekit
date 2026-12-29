@@ -6,7 +6,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/recoverutil"
+	"github.com/18110512616/mdns/thirdlib/gdylib/recoverutil"
 )
 
 func init() {

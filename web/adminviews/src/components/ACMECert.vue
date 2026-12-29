@@ -1,8 +1,13 @@
 <template>
     <div class="PageRadius" v-loading="loading" element-loading-background="transparent">
-        <div class="toolbar">
-            <el-button type="primary" @click="openAdd">添加证书任务</el-button>
-            <el-button @click="refresh">刷新</el-button>
+        <div class="ek-page-head">
+            <div class="tt">证书任务
+                <span class="sub">共 {{ certList ? certList.length : 0 }} 个 · 到期前自动续签</span>
+            </div>
+            <div class="ops">
+                <el-button @click="refresh">刷新</el-button>
+                <el-button type="primary" @click="openAdd">添加证书任务</el-button>
+            </div>
         </div>
 
         <el-table :data="certList" border stripe>
@@ -18,12 +23,23 @@
                     <el-tag :type="statusType(row.Status)">{{ row.Status || '空闲' }}</el-tag>
                 </template>
             </el-table-column>
-            <el-table-column label="到期时间" prop="NotAfter" width="170" />
-            <el-table-column label="消息" prop="StatusMsg" min-width="160" show-overflow-tooltip />
-            <el-table-column label="操作" width="240" fixed="right">
+            <el-table-column label="自动续签" width="92" align="center">
+                <template #default="{ row }">
+                    <el-switch v-model="row.AutoRenew" @change="toggleAutoRenew(row)" />
+                </template>
+            </el-table-column>
+            <el-table-column label="剩余" width="86" align="center">
+                <template #default="{ row }">
+                    <span>{{ remainText(row) }}</span>
+                </template>
+            </el-table-column>
+            <el-table-column label="到期时间" prop="NotAfter" width="160" />
+            <el-table-column label="下次巡检" prop="NextCheck" width="160" />
+            <el-table-column label="消息" prop="StatusMsg" min-width="150" show-overflow-tooltip />
+            <el-table-column label="操作" width="190" fixed="right">
                 <template #default="{ row }">
                     <el-button size="small" @click="openEdit(row)">编辑</el-button>
-                    <el-button size="small" type="success" @click="issue(row)">申请</el-button>
+                    <el-button size="small" type="success" @click="issue(row)">续签</el-button>
                     <el-button size="small" type="danger" @click="remove(row)">删除</el-button>
                 </template>
             </el-table-column>
@@ -36,6 +52,14 @@
                 </el-form-item>
                 <el-form-item label="启用">
                     <el-switch v-model="form.Enable" />
+                </el-form-item>
+                <el-form-item label="自动续签">
+                    <el-switch v-model="form.AutoRenew" />
+                    <span class="tip">到期前自动向 ACME 申请续签</span>
+                </el-form-item>
+                <el-form-item label="提前续签">
+                    <el-input-number v-model="form.RenewDays" :min="1" :max="90" />
+                    <span class="tip">天（默认 30）</span>
                 </el-form-item>
                 <el-form-item label="账号邮箱">
                     <el-input v-model="form.Email" placeholder="ACME 账号邮箱" />
@@ -89,6 +113,8 @@ const defaultForm = () => ({
     Directory: 'letsencrypt',
     Domains: [] as string[],
     DNS: { Name: 'cloudflare', Secret: '' },
+    AutoRenew: true,
+    RenewDays: 30,
     Status: '',
     StatusMsg: '',
     NotAfter: ''
@@ -99,9 +125,27 @@ function statusType(status: string) {
     switch (status) {
         case '有效': return 'success'
         case '申请中': return 'warning'
+        case '待续签': return 'warning'
         case '失败': return 'danger'
         default: return 'info'
     }
+}
+
+function remainText(row: any) {
+    if (!row.NotAfter) return '—'
+    const t = new Date(row.NotAfter.replace(/-/g, '/')).getTime()
+    if (!t) return '—'
+    const days = Math.floor((t - Date.now()) / 86400000)
+    if (days < 0) return '已过期'
+    return days + ' 天'
+}
+
+function toggleAutoRenew(row: any) {
+    const req = JSON.parse(JSON.stringify(row))
+    apiAlterACMECert(row.CertKey, req).then((res: any) => {
+        if (res.ret === 0) { ElMessage.success(row.AutoRenew ? '已开启自动续签' : '已关闭自动续签'); refresh() }
+        else { ElMessage.error(res.msg || '保存失败'); refresh() }
+    })
 }
 
 function refresh() {
@@ -175,5 +219,6 @@ onMounted(() => { refresh() })
 </script>
 
 <style scoped>
-.toolbar { margin-bottom: 12px; }
+
+.tip { margin-left: 8px; color: #8a8a8a; font-size: 12px; }
 </style>

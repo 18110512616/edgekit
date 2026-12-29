@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/ddnscore.go"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/httputils"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/stringsp"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/ddnscore.go"
+	"github.com/18110512616/mdns/thirdlib/gdylib/httputils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/stringsp"
 	"github.com/miekg/dns"
 	"golang.org/x/net/idna"
 )

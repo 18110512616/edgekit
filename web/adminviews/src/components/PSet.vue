@@ -11,7 +11,7 @@
                 borderRadius: 'base',
             }">
 
-                <el-form :model="form" class="SetForm" label-width="auto">
+                <el-form :model="form" class="SetForm" label-width="132px" label-position="left">
                     <el-form-item label="后台管理端口" id="adminListen">
                         <el-input-number v-model="form.AdminWebListenPort" autocomplete="off" />
                     </el-form-item>

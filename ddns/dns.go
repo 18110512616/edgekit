@@ -1,6 +1,6 @@
 package ddns
 
-import "github.com/18110512616/edgekit/ddnscore.go"
+import "github.com/18110512616/mdns/ddnscore.go"
 
 // DNS interface
 type DNS interface {

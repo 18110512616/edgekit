@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/stringsp"
+	"github.com/18110512616/mdns/thirdlib/gdylib/stringsp"
 )
 
 type DDNSConfigure struct {

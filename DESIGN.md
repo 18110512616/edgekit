@@ -1,4 +1,4 @@
-# edgekit — 轻量 DDNS / 域名反代 / ACME 工具
+# Mdns — 轻量 DDNS / 域名反代 / ACME 工具
 
 基于 Lucky 最后开源版 **v1.4.10（MIT）** 精简二次开发。仅保留三个功能：
 
@@ -57,7 +57,7 @@ ACMEList:      证书名/邮箱/目录(LE/ZeroSSL/staging)/域名/Cloudflare Tok
 
 ## 状态
 
-- [x] 工程骨架复制、module 改名（`github.com/18110512616/edgekit`），占位前端下 `go build ./...` 通过
+- [x] 工程骨架复制、module 改名（`github.com/18110512616/mdns`），占位前端下 `go build ./...` 通过
 - [x] 后端瘦身：删 goports/socketproxy/rule/全局黑白名单/其余 DDNS 厂商；配置收成 DDNS / 反代 / ACME 三块；反代 IP 名单改为规则本地 CIDR/IP 校验，编译通过
 - [x] ACME 模块：lego v4.13.3（直连 cloudflare provider，不拉全量 SDK），Cloudflare DNS-01 申请/续签（到期前 30 天，12h 巡检），账户/证书/私钥落盘，后台 CRUD + 手动触发；arm64/mipsel 交叉编译无 cgo 通过
 - [x] 反代 TLS 监听 + SNI 选证书：规则绑定 ACMEList 证书任务，GetCertificate 按文件 ModTime 自动重载，TLS1.2+，HTTP/HTTPS 分监听

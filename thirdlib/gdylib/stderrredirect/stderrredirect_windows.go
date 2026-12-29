@@ -7,7 +7,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/fileutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
 )
 
 //错误输出重定向,用于捕获闪退信息

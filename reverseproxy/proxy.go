@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/18110512616/edgekit/config"
+	"github.com/18110512616/mdns/config"
 )
 
 func InitReverseProxyServer() {

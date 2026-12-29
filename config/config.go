@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/fileutils"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/stringsp"
+	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/stringsp"
 )
 
 const defaultAdminAccount = "666"
@@ -57,8 +57,8 @@ type BaseConfigure struct {
 // ProgramConfigure 全局配置
 type ProgramConfigure struct {
 	BaseConfigure        BaseConfigure      `json:"BaseConfigure"`
-	DDNSConfigure       DDNSConfigure      `json:"DDNSConfigure"`
-	DDNSTaskList        []DDNSTask         `json:"DDNSTaskList"`
+	DDNSConfigure        DDNSConfigure      `json:"DDNSConfigure"`
+	DDNSTaskList         []DDNSTask         `json:"DDNSTaskList"`
 	ReverseProxyRuleList []ReverseProxyRule `json:"ReverseProxyRuleList"`
 	ACMEList             []ACMECert         `json:"ACMEList"`
 }
@@ -192,6 +192,10 @@ func Read(filePath string) (err error) {
 		pc.BaseConfigure.LogMaxSize = minLogSize
 	} else if pc.BaseConfigure.LogMaxSize > maxLogSize {
 		pc.BaseConfigure.LogMaxSize = maxLogSize
+	}
+
+	for i := range pc.ACMEList {
+		normalizeACME(&pc.ACMEList[i])
 	}
 
 	programConfigure = pc

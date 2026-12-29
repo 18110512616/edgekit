@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/18110512616/edgekit/ddnscore.go"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/httputils"
-	"github.com/18110512616/edgekit/thirdlib/jeessy2/ddns-go/util"
+	"github.com/18110512616/mdns/ddnscore.go"
+	"github.com/18110512616/mdns/thirdlib/gdylib/httputils"
+	"github.com/18110512616/mdns/thirdlib/jeessy2/ddns-go/util"
 )
 
 // https://cloud.baidu.com/doc/BCD/s/4jwvymhs7

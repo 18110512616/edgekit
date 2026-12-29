@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/reverseproxy"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/stringsp"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/reverseproxy"
+	"github.com/18110512616/mdns/thirdlib/gdylib/stringsp"
 	"github.com/gin-gonic/gin"
 )
 

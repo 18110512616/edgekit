@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/18110512616/edgekit/ddnscore.go"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/httputils"
+	"github.com/18110512616/mdns/ddnscore.go"
+	"github.com/18110512616/mdns/thirdlib/gdylib/httputils"
 )
 
 type godaddyRecord struct {

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/fileutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
 	"github.com/go-acme/lego/v4/certcrypto"
 	"github.com/go-acme/lego/v4/registration"
 )

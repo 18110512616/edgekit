@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/fileutils"
-	"github.com/18110512616/edgekit/thirdlib/gdylib/stringsp"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/stringsp"
 	"github.com/gin-gonic/gin"
 )
 

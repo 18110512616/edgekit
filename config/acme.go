@@ -7,20 +7,26 @@ import (
 
 // ACMECert 一张 ACME 证书任务（DNS-01，首批 Cloudflare）
 type ACMECert struct {
-	CertKey  string   `json:"CertKey"`  // 任务随机 Key
-	CertName string   `json:"CertName"` // 显示名
-	Enable   bool     `json:"Enable"`
-	Email    string   `json:"Email"` // ACME 账号邮箱
-	Directory string  `json:"Directory"` // letsencrypt / zerossl / staging
-	Domains  []string `json:"Domains"`
-	DNS      DNSConfig `json:"DNS"` // 复用 DDNS 的 Cloudflare Token 配置
+	CertKey   string    `json:"CertKey"`  // 任务随机 Key
+	CertName  string    `json:"CertName"` // 显示名
+	Enable    bool      `json:"Enable"`
+	Email     string    `json:"Email"`     // ACME 账号邮箱
+	Directory string    `json:"Directory"` // letsencrypt / zerossl / staging
+	Domains   []string  `json:"Domains"`
+	DNS       DNSConfig `json:"DNS"` // 复用 DDNS 的 Cloudflare Token 配置
+
+	AutoRenew bool `json:"AutoRenew"` // 到期前自动续签
+	RenewDays int  `json:"RenewDays"` // 提前多少天续签，默认 30
 
 	// 运行态（不落盘语义，由后端填充）
-	Status    string `json:"Status"`    // 空闲/申请中/有效/失败
-	StatusMsg string `json:"StatusMsg"`
-	NotAfter  string `json:"NotAfter"` // 到期时间
-	CertFile  string `json:"CertFile"` // 证书文件路径
-	KeyFile   string `json:"KeyFile"`  // 私钥文件路径
+	Status     string `json:"Status"` // 空闲/申请中/有效/待续签/失败
+	StatusMsg  string `json:"StatusMsg"`
+	NotAfter   string `json:"NotAfter"`   // 到期时间
+	CertFile   string `json:"CertFile"`   // 证书文件路径
+	KeyFile    string `json:"KeyFile"`    // 私钥文件路径
+	LastRenew  string `json:"LastRenew"`  // 上次签发/续签时间
+	NextCheck  string `json:"NextCheck"`  // 下次巡检时间
+	RemainDays int    `json:"RemainDays"` // 剩余天数
 }
 
 // ACME 目录预设
@@ -42,8 +48,19 @@ func ACMEDirectoryURL(name string) string {
 	}
 }
 
-// CheckACMECertAvalid 校验证书任务参数
+// normalizeACME 补默认值：老配置没有 AutoRenew/RenewDays 字段时按开启 + 30 天处理
+func normalizeACME(task *ACMECert) {
+	if task.RenewDays <= 0 {
+		task.RenewDays = 30
+		task.AutoRenew = true
+	}
+	if task.RenewDays > 90 {
+		task.RenewDays = 90
+	}
+}
+
 func CheckACMECertAvalid(task *ACMECert) error {
+	normalizeACME(task)
 	if strings.TrimSpace(task.Email) == "" {
 		return fmt.Errorf("ACME 账号邮箱不能为空")
 	}

@@ -22,7 +22,7 @@ func GetAppInfo() *AppInfo {
 }
 
 func InitAppInfo(version, date string) {
-	appInfo.AppName = "edgekit"
+	appInfo.AppName = "Mdns"
 	appInfo.Version = version
 	appInfo.Date = date
 	appInfo.OS = runtime.GOOS

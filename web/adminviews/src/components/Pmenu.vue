@@ -1,175 +1,137 @@
 <template>
-    <el-menu :default-active="activeIndex" class="el-menu-demo menu" mode="horizontal" :ellipsis="false"
+    <el-menu :default-active="activeIndex" :collapse="collapse" :collapse-transition="false"
+        :default-openeds="['ddns', 'reverseproxy']" :unique-opened="false" class="ek-menu" mode="vertical"
         @select="handleSelect">
 
-        <el-sub-menu index="#menu" v-if="global.currentPage.value != '#login' ? true : false">
+        <el-menu-item index="#status">
+            <el-icon>
+                <DataAnalysis />
+            </el-icon>
+            <template #title>总览</template>
+        </el-menu-item>
+
+        <el-menu-item index="#log">
+            <el-icon>
+                <Document />
+            </el-icon>
+            <template #title>日志中心</template>
+        </el-menu-item>
+
+        <el-sub-menu index="ddns">
             <template #title>
                 <el-icon>
-                    <Menu />
+                    <Promotion />
                 </el-icon>
-                <span>菜单</span>
+                <span>动态域名</span>
             </template>
 
-            <el-menu-item index="#status">
+            <el-menu-item index="#ddnstasklist">
                 <el-icon>
-                    <DataAnalysis />
+                    <List />
                 </el-icon>
-                <template #title>总览</template>
-            </el-menu-item>
-            <el-menu-item index="#log">
-                <el-icon>
-                    <document />
-                </el-icon>
-                <template #title>程序日志</template>
+                <template #title>任务列表</template>
             </el-menu-item>
 
-            <el-divider style="margin-top: 0px;margin-bottom: 0px;" />
-
-            <el-sub-menu index="#reverseproxy">
-                <template #title>
-                    <el-icon>
-                        <Position />
-                    </el-icon>
-                    <span>反向代理</span>
-                </template>
-
-                <el-menu-item index="#reverseproxylist">
-                    <el-icon>
-                        <List />
-                    </el-icon>
-                    <template #title>反向代理规则列表</template>
-                </el-menu-item>
-            </el-sub-menu>
-
-            <el-sub-menu index="#ddns">
-                <template #title>
-                    <el-icon>
-                        <Promotion />
-                    </el-icon>
-                    <span>动态域名</span>
-                </template>
-
-                <el-menu-item index="#ddnstasklist">
-                    <el-icon>
-                        <List />
-                    </el-icon>
-                    <template #title>动态域名任务列表</template>
-                </el-menu-item>
-
-                <el-menu-item index="#ddnsset">
-                    <el-icon>
-                        <Setting />
-                    </el-icon>
-                    <template #title>动态域名设置</template>
-                </el-menu-item>
-            </el-sub-menu>
-
-            <el-menu-item index="#acmelist">
+            <el-menu-item index="#ddnsset">
                 <el-icon>
-                    <Lock />
+                    <Setting />
                 </el-icon>
-                <template #title>证书管理</template>
-            </el-menu-item>
-
-            <el-divider style="margin-top: 0px;margin-bottom: 0px;" />
-
-            <el-menu-item index="#set">
-                <el-icon>
-                    <setting />
-                </el-icon>
-                <template #title>设置</template>
-            </el-menu-item>
-
-            <el-menu-item index="#about">
-                <el-icon>
-                    <Pointer />
-                </el-icon>
-                <template #title>关于</template>
-            </el-menu-item>
-
-            <el-divider style="margin-top: 0px;margin-bottom: 0px;" />
-
-            <el-menu-item index="#logout">
-                <el-icon>
-                    <Close />
-                </el-icon>
-                <template #title>退出登录</template>
+                <template #title>服务设置</template>
             </el-menu-item>
         </el-sub-menu>
 
-        <div class="flex-grow" />
+        <el-sub-menu index="reverseproxy">
+            <template #title>
+                <el-icon>
+                    <Position />
+                </el-icon>
+                <span>反向代理</span>
+            </template>
 
-        <el-menu-item index="#logo">edgekit {{ version }}</el-menu-item>
+            <el-menu-item index="#reverseproxylist">
+                <el-icon>
+                    <List />
+                </el-icon>
+                <template #title>规则列表</template>
+            </el-menu-item>
+        </el-sub-menu>
 
+        <el-menu-item index="#acmelist">
+            <el-icon>
+                <Lock />
+            </el-icon>
+            <template #title>证书管理</template>
+        </el-menu-item>
+
+        <el-divider style="margin: 6px 12px;" />
+
+        <el-menu-item index="#set">
+            <el-icon>
+                <Setting />
+            </el-icon>
+            <template #title>设置</template>
+        </el-menu-item>
+
+        <el-menu-item index="#about">
+            <el-icon>
+                <InfoFilled />
+            </el-icon>
+            <template #title>关于</template>
+        </el-menu-item>
+
+        <el-menu-item index="#logout">
+            <el-icon>
+                <SwitchButton />
+            </el-icon>
+            <template #title>退出登录</template>
+        </el-menu-item>
     </el-menu>
 </template>
 
 
 <script setup lang="ts">
-import { inject, ref, onMounted } from 'vue';
-import { SetHash, apiGetVersion } from '../apis/utils.js'
+import { computed, inject } from 'vue';
+import { SetHash } from '../apis/utils.js'
 import { ElMessageBox } from 'element-plus'
-const global: any = inject("global")
 
-
-const activeIndex = ref('#set')
-const version = ref("")
-
-console.log("currentPage[menu]:" + global.currentPage.value)
-
-const queryVersion = () => {
-    apiGetVersion().then((res) => {
-        if (res.ret == 0) {
-            version.value = res.version
-            return
-        }
-
-    }).catch((error) => {
-
-    })
-}
-
-function handleSelect(key, keyPath, item, routeResult) {
-    switch (key) {
-        case "#logout":
-            ElMessageBox.confirm(
-                '确定要注销登录?',
-                'Warning',
-                {
-                    confirmButtonText: '确认',
-                    cancelButtonText: '点错了',
-                    type: 'warning',
-                }
-            )
-                .then(() => {
-                    SetHash(key)
-                })
-                .catch(() => {
-
-                })
-            break;
-        case "#logo":
-            location.hash = "#about"
-            break;
-        default:
-            SetHash(key)
-            break;
+const props = defineProps({
+    collapse: {
+        type: Boolean,
+        default: false
     }
-
-}
-
-onMounted(() => {
-    queryVersion()
 })
 
+const global: any = inject("global")
+
+const activeIndex = computed(() => {
+    const page = global.currentPage.value
+    if (page == '#ddnsset' || page == '#ddnstasklist' || page == '#reverseproxylist'
+        || page == '#acmelist' || page == '#set' || page == '#about' || page == '#status' || page == '#log') {
+        return page
+    }
+    return '#status'
+})
+
+function handleSelect(key) {
+    if (key === "#logout") {
+        ElMessageBox.confirm(
+            '确定要注销登录?',
+            'Warning',
+            {
+                confirmButtonText: '确认',
+                cancelButtonText: '点错了',
+                type: 'warning',
+            }
+        )
+            .then(() => {
+                SetHash(key)
+            })
+            .catch(() => {
+
+            })
+        return
+    }
+    SetHash(key)
+}
+
 </script>
-<style>
-.menu {
-    background-color: #d9ecff;
-}
-
-
-.flex-grow {
-    flex-grow: 1;
-}
-</style>

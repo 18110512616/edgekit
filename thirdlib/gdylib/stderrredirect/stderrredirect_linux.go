@@ -7,7 +7,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/18110512616/edgekit/thirdlib/gdylib/fileutils"
+	"github.com/18110512616/mdns/thirdlib/gdylib/fileutils"
 )
 
 var PanicFile *os.File

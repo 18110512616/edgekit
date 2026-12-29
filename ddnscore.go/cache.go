@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/18110512616/edgekit/config"
+	"github.com/18110512616/mdns/config"
 )
 
 var taskInfoMap sync.Map

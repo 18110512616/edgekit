@@ -11,10 +11,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/18110512616/edgekit/acme"
-	"github.com/18110512616/edgekit/config"
-	"github.com/18110512616/edgekit/ddns"
-	"github.com/18110512616/edgekit/reverseproxy"
+	"github.com/18110512616/mdns/acme"
+	"github.com/18110512616/mdns/config"
+	"github.com/18110512616/mdns/ddns"
+	"github.com/18110512616/mdns/reverseproxy"
 )
 
 var (
@@ -23,7 +23,7 @@ var (
 )
 
 var (
-	version = "0.1.1"
+	version = "0.1.16"
 	commit  = "none"
 	date    = "2026-12-28T00:00:00Z"
 )

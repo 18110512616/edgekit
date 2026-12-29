@@ -8,15 +8,15 @@
             borderRadius: 'base',
         }">
 
-            <el-form :model="form" class="SetForm" label-width="auto">
+            <el-form :model="form" class="SetForm ek-login-form" label-position="top">
 
                 <el-form-item label="管理账号" id="account">
-                    <el-input v-model="form.Account" placeholder="管理账号" autocomplete="off" style="witdh:390px;" />
+                    <el-input v-model="form.Account" placeholder="管理账号" autocomplete="off" style="width:100%;" />
                 </el-form-item>
 
                 <el-form-item label="管理密码" id="account">
                     <el-input show-password v-model="form.Password" placeholder="管理密码" autocomplete="off"
-                        style="witdh:390px;" />
+                        style="width:100%;" />
                 </el-form-item>
 
 
@@ -27,7 +27,7 @@
 
             </el-form>
 
-            <el-button type="primary" round @click="Login">登录</el-button>
+            <el-button type="primary" class="ek-login-btn" @click="Login">登录</el-button>
 
         </div>
 
@@ -93,8 +93,8 @@ const Login = () => {
         if (res.ret == 0) {
             MessageShow("success", "登录成功")
             global.storage.setItem("token",res.token)
-            global.currentPage.value = "#set"
-            location.hash="#set"
+            global.currentPage.value = "#status"
+            location.hash="#status"
             //console.log("cookies:"+res.cookies)
             
             return

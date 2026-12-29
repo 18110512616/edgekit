@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/18110512616/edgekit/web"
+	"github.com/18110512616/mdns/web"
 	"log"
 )
 
