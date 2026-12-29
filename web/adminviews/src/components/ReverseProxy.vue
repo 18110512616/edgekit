@@ -1048,7 +1048,7 @@ const ruleList = ref([{
     Enable: false,
     Network: "",
     ListenIP: "",
-    ListenPort: 666,
+    ListenPort: 9999,
     EnableTLS: false,
     DefaultProxy: {
         Locations: [""],
@@ -1110,7 +1110,7 @@ const ruleForm = ref({
     Enable: false,
     Network: "",
     ListenIP: "",
-    ListenPort: 666,
+    ListenPort: 9999,
     EnableTLS: false,
     CertKey: "",
     DefaultProxy: {
@@ -1290,7 +1290,7 @@ const showAddOrAlterReverseProxyRuleDialog = (optionType: string, rule: any) => 
                     Enable: true,
                     Network: "tcp6",
                     ListenIP: "",
-                    ListenPort: 16666,
+                    ListenPort: 9999,
                     EnableTLS: false,
                     CertKey: "",
                     DefaultProxy: {

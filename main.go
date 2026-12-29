@@ -18,18 +18,29 @@ import (
 )
 
 var (
-	listenPort       = flag.Int("p", 16601, "admin web listen port")
+	listenPort       = flag.Int("p", 8888, "admin web listen port")
 	configureFileURL = flag.String("c", "", "configure file path")
 )
 
 var (
-	version = "0.1.16"
+	version = "0.1.17"
 	commit  = "none"
 	date    = "2026-12-28T00:00:00Z"
 )
 
 func init() {
 	time.Local = time.FixedZone("CST", 8*3600)
+}
+
+// flagChanged 判断某个命令行参数是否被显式指定
+func flagChanged(name string) bool {
+	found := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			found = true
+		}
+	})
+	return found
 }
 
 func main() {
@@ -45,6 +56,18 @@ func main() {
 	}
 
 	gcf := config.GetConfig()
+
+	// 命令行显式指定的 -p 优先于配置文件里的旧端口（init/LuCI 改端口后无需手改配置）
+	if flagChanged("p") && *listenPort > 0 && gcf.BaseConfigure.AdminWebListenPort != *listenPort {
+		bc := gcf.BaseConfigure
+		bc.AdminWebListenPort = *listenPort
+		if err := config.SetBaseConfigure(&bc); err != nil {
+			log.Printf("保存管理端口失败: %s", err.Error())
+		} else {
+			gcf.BaseConfigure.AdminWebListenPort = *listenPort
+		}
+	}
+
 	config.SetRunMode("prod")
 	config.SetVersion(version)
 	log.Printf("version:%s\tcommit %s\tbuilt at %s", version, commit, date)

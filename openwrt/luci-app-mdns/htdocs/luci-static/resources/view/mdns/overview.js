@@ -23,7 +23,7 @@ return view.extend({
 
 	render: function(data) {
 		var m, s, o, self = this;
-		var port = uci.get('mdns', 'main', 'port') || '16602';
+		var port = uci.get('mdns', 'main', 'port') || '8888';
 		var panel = 'http://' + window.location.hostname + ':' + port + '/';
 
 		m = new form.Map('mdns', _('Mdns'),
@@ -61,8 +61,8 @@ return view.extend({
 		o = s.option(form.Value, 'port', _('后台端口'),
 			_('Mdns Web 管理面板监听端口，修改后需重启服务。'));
 		o.datatype = 'port';
-		o.placeholder = '16602';
-		o.default = '16602';
+		o.placeholder = '8888';
+		o.default = '8888';
 
 		o = s.option(form.Value, 'conf', _('配置文件'),
 			_('mdns.json 的绝对路径，DDNS / 反向代理 / 证书配置都存在这个文件里。'));

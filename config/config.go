@@ -17,7 +17,7 @@ import (
 
 const defaultAdminAccount = "666"
 const defaultAdminPassword = "666"
-const defaultAdminListenPort = 16601
+const defaultAdminListenPort = 8888
 const defaultLogSize = 2048
 const minLogSize = 1024
 const maxLogSize = 40960
@@ -186,7 +186,7 @@ func Read(filePath string) (err error) {
 	}
 
 	if pc.BaseConfigure.AdminWebListenPort <= 0 {
-		pc.BaseConfigure.AdminWebListenPort = 16601
+		pc.BaseConfigure.AdminWebListenPort = 8888
 	}
 	if pc.BaseConfigure.LogMaxSize < minLogSize {
 		pc.BaseConfigure.LogMaxSize = minLogSize

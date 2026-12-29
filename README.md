@@ -26,10 +26,10 @@
 
 ```bash
 # -c 指定配置文件（不存在自动创建），-p 指定后台端口
-./mdns -c /etc/mdns/mdns.conf -p 16601
+./mdns -c /etc/mdns/mdns.conf -p 8888
 ```
 
-- 默认后台地址 `http://<设备IP>:16601`，默认账号 `666` / 密码 `666`（首次使用请改）。
+- 默认后台地址 `http://<设备IP>:8888`，默认账号 `666` / 密码 `666`（首次使用请改）。
 - 证书与账户落盘到配置文件目录下 `acme/<证书任务Key>/`。
 
 ## 安装到 OpenWrt（含 LuCI 插件）
@@ -79,7 +79,7 @@ cp luci-app-mdns/htdocs/luci-static/resources/view/mdns/overview.js /www/luci-st
 /etc/init.d/mdns start
 ```
 
-装好后在 LuCI「服务 → Mdns」进入，或直接访问 `http://<路由IP>:16602`（默认账号 `666`/`666`）。
+装好后在 LuCI「服务 → Mdns」进入，或直接访问 `http://<路由IP>:8888`（默认账号 `666`/`666`）。
 
 ## 编译
 
@@ -110,6 +110,12 @@ CGO_ENABLED=0 GOOS=linux GOARCH=mipsle go build -ldflags="-s -w" -o mdns-mipsle 
 - 本项目新增代码同样按 MIT 发布。
 
 ## 更新日志
+
+### 0.1.17（2026-12-29）
+
+- 默认端口调整：**管理后台 8888**（原 16601）、**反向代理规则默认监听 9999**（原 666）。
+- 命令行 `-p` 现在优先于配置文件里的旧端口：init/LuCI 改 uci `mdns.main.port` 即可生效，无需手工编辑 `mdns.json`。
+- LuCI 插件默认端口同步为 8888。
 
 ### 0.1.16（2026-12-29）
 
