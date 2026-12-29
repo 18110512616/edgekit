@@ -54,8 +54,8 @@ ssh root@192.168.1.1 'chmod 755 /usr/bin/mdns'
 apk 系（25.12+）：
 
 ```bash
-scp luci-app-mdns-0.1.16-r0.apk root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 'apk add --allow-untrusted --no-network /tmp/luci-app-mdns-0.1.16-r0.apk'
+scp luci-app-mdns-0.1.19-r0.apk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 'apk add --allow-untrusted --no-network /tmp/luci-app-mdns-0.1.19-r0.apk'
 ```
 
 > 自建包没有官方索引，必须带 `--allow-untrusted`；设备无外网时加 `--no-network` 避免 `apk update` 卡住。
@@ -64,7 +64,7 @@ ssh root@192.168.1.1 'apk add --allow-untrusted --no-network /tmp/luci-app-mdns-
 tar.gz 系（老版本 opkg / 无 apk）：
 
 ```bash
-cd /tmp && tar -xzf luci-app-mdns-0.1.16.tar.gz
+cd /tmp && tar -xzf luci-app-mdns-0.1.19.tar.gz
 cp -rf luci-app-mdns/root/. / 2>/dev/null
 mkdir -p /www/luci-static/resources/view/mdns
 cp luci-app-mdns/htdocs/luci-static/resources/view/mdns/overview.js /www/luci-static/resources/view/mdns/
