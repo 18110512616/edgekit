@@ -23,7 +23,7 @@ var (
 )
 
 var (
-	version = "0.1.17"
+	version = "0.1.18"
 	commit  = "none"
 	date    = "2026-12-28T00:00:00Z"
 )

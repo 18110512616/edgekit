@@ -111,6 +111,12 @@ CGO_ENABLED=0 GOOS=linux GOARCH=mipsle go build -ldflags="-s -w" -o mdns-mipsle 
 
 ## 更新日志
 
+### 0.1.18（2026-12-29）
+
+- 小内存优化：日志缓冲默认 2048KB → 1024KB、下限 1024KB → 512KB（面板日志页占的是内存）。
+- 插件 init 脚本给进程加 `GOGC=50`、`GOMEMLIMIT=48MiB`，长跑时 GC 更早回收、堆不膨胀。
+- 配套设备侧建议（见 README「小内存设备调优」）：`vm.min_free_kbytes` 调低、`/tmp` 限容、部署不走 `/tmp`。
+
 ### 0.1.17（2026-12-29）
 
 - 默认端口调整：**管理后台 8888**（原 16601）、**反向代理规则默认监听 9999**（原 666）。
@@ -217,3 +223,23 @@ CGO_ENABLED=0 GOOS=linux GOARCH=mipsle go build -ldflags="-s -w" -o mdns-mipsle 
 ## 约束
 
 - 改动默认只留本地，不 commit/push、不触发远程构建，等明确指令再推送。
+
+## 小内存设备调优（<512MB RAM）
+
+这台设备（G7615V2，415MB，无 swap、内核无 zram）实测经验：
+
+```sh
+# 1. 预留空闲页别太大（默认 16MB → 8MB）
+echo 'vm.min_free_kbytes = 8192' > /etc/sysctl.d/13-memory.conf
+sysctl -w vm.min_free_kbytes=8192
+
+# 2. /tmp 是 tmpfs（吃内存），限容防被塞爆
+mount -o remount,size=64M /tmp
+# 持久化：/etc/rc.local 里加同一行
+
+# 3. 部署二进制不要放 /tmp，直接写 /usr/bin/mdns.new 再 mv
+```
+
+- 进程内存实际大头通常是代理内核（xray 20MB）与 dnsmasq/chinadns-ng，mdns 自身 VmRSS ≈ 12–16MB（其中一半是二进制页缓存，可回收）。
+- 不要给小内存路由加 swap 到 flash：写坏闪存，且收益有限。
+- `top` 里 %VSZ 1.2GB 是 Go 的虚拟地址空间，不占物理内存，看 RSS。

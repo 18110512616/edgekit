@@ -18,8 +18,8 @@ import (
 const defaultAdminAccount = "666"
 const defaultAdminPassword = "666"
 const defaultAdminListenPort = 8888
-const defaultLogSize = 2048
-const minLogSize = 1024
+const defaultLogSize = 1024
+const minLogSize = 512
 const maxLogSize = 40960
 
 var errEmptyConfigPath = errors.New("未指定配置文件路径")
