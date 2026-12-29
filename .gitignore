@@ -6,7 +6,8 @@
 *.dylib
 relayports
 lucky
-mdns
+/mdns
+!openwrt/**
 
 # Test binary, built with `go test -c`
 *.test

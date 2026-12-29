@@ -1,0 +1,4 @@
+config mdns 'main'
+	option enabled '1'
+	option port '16602'
+	option conf '/etc/mdns/mdns.json'
